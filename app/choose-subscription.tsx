@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
-  Linking,
   Pressable,
   AppState,
   Platform,
@@ -29,7 +28,6 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useAuth } from '@/store/auth-store';
 import { useTheme } from '@/hooks/use-theme';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '@/constants/legal-urls';
 import {
   getOfferings,
   purchasePackage,
@@ -479,13 +477,13 @@ export default function ChooseSubscriptionScreen() {
             )}
           </Pressable>
           <Text style={{ color: colors.textSecondary }}>·</Text>
-          <Pressable onPress={() => void Linking.openURL(TERMS_OF_USE_URL)}>
+          <Pressable onPress={() => router.push('/terms-of-use')}>
             <Text style={[styles.legalLink, { color: colors.textSecondary }]}>
               {t('chooseSubscription.termsShort')}
             </Text>
           </Pressable>
           <Text style={{ color: colors.textSecondary }}>·</Text>
-          <Pressable onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}>
+          <Pressable onPress={() => router.push('/privacy-policy')}>
             <Text style={[styles.legalLink, { color: colors.textSecondary }]}>
               {t('chooseSubscription.privacyShort')}
             </Text>

@@ -12,7 +12,6 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
-  Linking,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -27,6 +26,7 @@ import {
   type HouseholdDeletionWarning,
 } from '@/lib/account-deletion';
 import { IS_ANDROID_STORE, MANAGE_SUBSCRIPTIONS_URL } from '@/lib/store-platform';
+import { safeOpenUrl } from '@/lib/open-url';
 
 export default function PrivacyDataManagementScreen() {
   const { colors } = useTheme();
@@ -233,7 +233,7 @@ export default function PrivacyDataManagementScreen() {
                 </Text>
                 <TouchableOpacity
                   style={[styles.secondaryBtn, { backgroundColor: colors.card, marginTop: 10 }]}
-                  onPress={() => void Linking.openURL(MANAGE_SUBSCRIPTIONS_URL)}
+                  onPress={() => void safeOpenUrl(MANAGE_SUBSCRIPTIONS_URL)}
                   disabled={deleting}
                 >
                   <Text style={[styles.secondaryBtnText, { color: colors.primary }]}>

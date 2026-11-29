@@ -5,22 +5,21 @@ import {
   StyleSheet,
   TouchableOpacity,
   Pressable,
-  Linking,
   ActivityIndicator,
   Alert,
 } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check } from 'lucide-react-native';
 import { useAuth } from '@/store/auth-store';
 import { useLanguageStore } from '@/store/language-store';
 import { useTheme } from '@/hooks/use-theme';
-import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '@/constants/legal-urls';
 
 export default function AcceptTermsScreen() {
   const { t } = useLanguageStore();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { acceptTermsConsent } = useAuth();
   const [ageOk, setAgeOk] = useState(false);
   const [termsOk, setTermsOk] = useState(false);
@@ -75,14 +74,14 @@ export default function AcceptTermsScreen() {
             {t('auth.termsPrefix')}
             <Text
               style={{ color: colors.primary, fontWeight: '700' }}
-              onPress={() => void Linking.openURL(TERMS_OF_USE_URL)}
+              onPress={() => router.push('/terms-of-use')}
             >
               {t('auth.termsLink')}
             </Text>
             {t('auth.termsAnd')}
             <Text
               style={{ color: colors.primary, fontWeight: '700' }}
-              onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+              onPress={() => router.push('/privacy-policy')}
             >
               {t('auth.privacyLink')}
             </Text>

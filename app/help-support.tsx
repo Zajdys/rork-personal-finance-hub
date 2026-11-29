@@ -8,7 +8,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Linking,
   LayoutAnimation,
   Platform,
   UIManager,
@@ -29,6 +28,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguageStore } from '@/store/language-store';
 import { IS_ANDROID_STORE, MANAGE_SUBSCRIPTIONS_URL } from '@/lib/store-platform';
+import { safeOpenUrl } from '@/lib/open-url';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -243,7 +243,7 @@ export default function HelpSupportScreen() {
   }, []);
 
   const openMail = useCallback(() => {
-    void Linking.openURL(`mailto:info@moneybuddy.cz?subject=MoneyBuddy%20${language === 'en' ? 'support' : 'podpora'}`);
+    void safeOpenUrl(`mailto:info@moneybuddy.cz?subject=MoneyBuddy%20${language === 'en' ? 'support' : 'podpora'}`);
   }, [language]);
 
   const quick: { icon: LucideIcon; title: string; sub: string; onPress: () => void }[] = [
@@ -263,7 +263,7 @@ export default function HelpSupportScreen() {
       icon: CreditCard,
       title: tr('Předplatné', 'Subscription'),
       sub: IS_ANDROID_STORE ? tr('Spravovat v Google Play', 'Manage in Google Play') : tr('Spravovat u Applu', 'Manage with Apple'),
-      onPress: () => void Linking.openURL(MANAGE_SUBSCRIPTIONS_URL),
+      onPress: () => void safeOpenUrl(MANAGE_SUBSCRIPTIONS_URL),
     },
     {
       icon: ShieldCheck,

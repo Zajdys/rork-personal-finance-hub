@@ -5,13 +5,13 @@ import {
   StyleSheet,
   ScrollView,
   Pressable,
-  Linking,
 } from 'react-native';
 import { Stack } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useTheme } from '@/hooks/use-theme';
 import { useLanguageStore } from '@/store/language-store';
 import { PRIVACY_POLICY_URL } from '@/constants/legal-urls';
+import { safeOpenUrl } from '@/lib/open-url';
 
 function Section({
   title,
@@ -48,7 +48,7 @@ export default function PrivacyPolicyScreen() {
   const { t, tr, language } = useLanguageStore();
 
   const openUrl = (url: string) => {
-    void Linking.openURL(url);
+    void safeOpenUrl(url);
   };
 
   return (

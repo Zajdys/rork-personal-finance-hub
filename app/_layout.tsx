@@ -202,7 +202,8 @@ function RootLayoutNav() {
       rootSegment === 'register' ||
       rootSegment === 'verify-email' ||
       rootSegment === 'forgot-password' ||
-      rootSegment === 'privacy-policy';
+      rootSegment === 'privacy-policy' ||
+      rootSegment === 'terms-of-use';
 
     if (!isAuthenticated) {
       if (onUnauthSurface) {
@@ -215,7 +216,11 @@ function RootLayoutNav() {
     }
 
     if (!termsAccepted) {
-      if (rootSegment === 'accept-terms' || rootSegment === 'privacy-policy') {
+      if (
+        rootSegment === 'accept-terms' ||
+        rootSegment === 'privacy-policy' ||
+        rootSegment === 'terms-of-use'
+      ) {
         console.log('[nav] gate skip (already accept-terms)');
         return;
       }
@@ -228,7 +233,11 @@ function RootLayoutNav() {
       const { intent, skipWelcomePaywall } = useRegisterIntentStore.getState();
       // Registrace s intent=premium: terms → (PIN soft) → paywall → teprve welcome-tour
       if (intent === 'premium' && !skipWelcomePaywall) {
-        if (rootSegment === 'choose-subscription') {
+        if (
+          rootSegment === 'choose-subscription' ||
+          rootSegment === 'privacy-policy' ||
+          rootSegment === 'terms-of-use'
+        ) {
           console.log('[nav] gate skip (premium-intent paywall)');
           return;
         }
@@ -242,7 +251,9 @@ function RootLayoutNav() {
       if (
         rootSegment === 'welcome-tour' ||
         rootSegment === 'choose-subscription' ||
-        rootSegment === 'premium-success'
+        rootSegment === 'premium-success' ||
+        rootSegment === 'privacy-policy' ||
+        rootSegment === 'terms-of-use'
       ) {
         console.log('[nav] gate skip (already welcome/paywall/success)');
         return;
@@ -305,6 +316,7 @@ function RootLayoutNav() {
         <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
         <Stack.Screen name="verify-email" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="privacy-policy" options={{ title: t('privacyPolicyModalTitle'), headerShown: false }} />
+        <Stack.Screen name="terms-of-use" options={{ title: t('termsOfUse'), headerShown: false }} />
       </Stack>
     );
   }
@@ -314,6 +326,7 @@ function RootLayoutNav() {
       <Stack initialRouteName="accept-terms" screenOptions={{ headerBackTitle: t('back'), headerShown: false }}>
         <Stack.Screen name="accept-terms" options={{ headerShown: false }} />
         <Stack.Screen name="privacy-policy" options={{ title: t('privacyPolicyModalTitle'), headerShown: false }} />
+        <Stack.Screen name="terms-of-use" options={{ title: t('termsOfUse'), headerShown: false }} />
       </Stack>
     );
   }
@@ -357,6 +370,7 @@ function RootLayoutNav() {
       <Stack.Screen name="privacy-data-info" options={{ title: t('screenPrivacyData') }} />
       <Stack.Screen name="privacy-data-management" options={{ title: t('screenDataManagement') }} />
       <Stack.Screen name="privacy-policy" options={{ title: t('privacyPolicyModalTitle'), headerShown: false }} />
+      <Stack.Screen name="terms-of-use" options={{ title: t('termsOfUse'), headerShown: false }} />
       <Stack.Screen name="help-support" options={{ title: t('help') }} />
       <Stack.Screen name="bank-import" options={{ title: t('bankImportScreenTitle') }} />
       <Stack.Screen name="monthly-report" options={{ title: t('monthlyReport') }} />

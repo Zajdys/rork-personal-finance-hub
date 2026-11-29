@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
-  Linking,
   Platform,
   ActivityIndicator,
 } from 'react-native';
@@ -33,6 +32,7 @@ import {
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { uiLocale } from '@/lib/app-locale';
+import { safeOpenUrl } from '@/lib/open-url';
 
 export default function AccountScreen() {
   const { isDarkMode } = useSettingsStore();
@@ -54,9 +54,9 @@ export default function AccountScreen() {
 
   const handleManageSubscription = () => {
     if (Platform.OS === 'ios') {
-      void Linking.openURL('https://apps.apple.com/account/subscriptions');
+      void safeOpenUrl('https://apps.apple.com/account/subscriptions');
     } else {
-      void Linking.openURL('https://play.google.com/store/account/subscriptions');
+      void safeOpenUrl('https://play.google.com/store/account/subscriptions');
     }
   };
 

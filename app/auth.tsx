@@ -9,7 +9,6 @@ import {
   Platform,
   ActivityIndicator,
   Pressable,
-  Linking,
   ScrollView,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -32,7 +31,6 @@ import { useLanguageStore } from '@/store/language-store';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import BrandLogo from '@/components/BrandLogo';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '@/constants/legal-urls';
 import { useRegisterIntentStore } from '@/store/register-intent-store';
 import { validateRegistrationPassword } from '@/lib/password-validation';
 
@@ -349,14 +347,14 @@ export default function AuthScreen() {
                     {t('auth.termsPrefix')}
                     <Text
                       style={styles.legalLink}
-                      onPress={() => void Linking.openURL(TERMS_OF_USE_URL)}
+                      onPress={() => router.push('/terms-of-use')}
                     >
                       {t('auth.termsLink')}
                     </Text>
                     {t('auth.termsAnd')}
                     <Text
                       style={styles.legalLink}
-                      onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+                      onPress={() => router.push('/privacy-policy')}
                     >
                       {t('auth.privacyLink')}
                     </Text>

@@ -8,7 +8,6 @@ import {
   Switch,
   Platform,
   Alert,
-  Linking,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -29,7 +28,8 @@ import {
   setAppLockPin,
 } from '@/lib/app-lock-storage';
 import { PinSetupModal } from '@/components/PinSetupModal';
-import { PRIVACY_POLICY_URL, SECURITY_URL, TERMS_OF_USE_URL } from '@/constants/legal-urls';
+import { PRIVACY_POLICY_URL, SECURITY_URL } from '@/constants/legal-urls';
+import { safeOpenUrl } from '@/lib/open-url';
 
 export default function PrivacySettingsScreen() {
   const { colors, isDark } = useTheme();
@@ -366,19 +366,19 @@ export default function PrivacySettingsScreen() {
             icon={ShieldCheck}
             title={t('privacySecurityPageTitle')}
             subtitle={t('privacySecurityPageSubtitle')}
-            onPress={() => void Linking.openURL(SECURITY_URL)}
+            onPress={() => void safeOpenUrl(SECURITY_URL)}
           />
 
           <PrivacyItem
             icon={FileText}
             title={t('termsOfUse')}
             subtitle={t('termsOfUseSubtitle')}
-            onPress={() => void Linking.openURL(TERMS_OF_USE_URL)}
+            onPress={() => router.push('/terms-of-use')}
           />
 
           <TouchableOpacity
             style={[styles.webLinkRow, { backgroundColor: colors.card, borderColor: colors.border }]}
-            onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}
+            onPress={() => router.push('/privacy-policy')}
             activeOpacity={0.85}
           >
             <Text style={[styles.webLinkLabel, { color: colors.textSecondary }]}>{t('privacyPolicyWebVersion')}</Text>

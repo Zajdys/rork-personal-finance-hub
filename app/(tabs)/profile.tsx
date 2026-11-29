@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
   Platform,
   RefreshControl,
   Alert,
@@ -56,7 +55,6 @@ import { fetchSavedTotalFromDb } from '@/lib/save-decisions';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'expo-router';
 import { useTheme } from '@/hooks/use-theme';
-import { TERMS_OF_USE_URL } from '@/constants/legal-urls';
 import { uiLocale } from '@/lib/app-locale';
 
 function profileInitials(firstName: string, lastName: string, fallbackName: string, email: string): string {
@@ -309,7 +307,7 @@ export default function ProfileScreen() {
       },
       {
         text: t('termsOfUse'),
-        onPress: () => void Linking.openURL(TERMS_OF_USE_URL),
+        onPress: () => router.push('/terms-of-use'),
       },
       { text: t('cancel'), style: 'cancel' },
     ]);

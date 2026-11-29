@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Linking,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +18,6 @@ import {
 import { useRouter } from 'expo-router';
 import { useLanguageStore } from '@/store/language-store';
 import BrandLogo from '@/components/BrandLogo';
-import { TERMS_OF_USE_URL } from '@/constants/legal-urls';
 import { useRegisterIntentStore } from '@/store/register-intent-store';
 
 type FeatureBadge = 'free' | 'premium';
@@ -175,7 +173,7 @@ export default function LandingScreen() {
             </TouchableOpacity>
             <Text style={styles.legalSeparator}> · </Text>
             <TouchableOpacity
-              onPress={() => void Linking.openURL(TERMS_OF_USE_URL)}
+              onPress={() => router.push('/terms-of-use')}
               hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
             >
               <Text style={styles.legalLink}>{t('landingLegalTerms')}</Text>
