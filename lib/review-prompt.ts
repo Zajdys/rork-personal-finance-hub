@@ -4,7 +4,20 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import * as StoreReview from 'expo-store-review';
+import { requireOptionalNativeModule } from 'expo';
+
+type StoreReviewModule = typeof import('expo-store-review');
+
+/** Načte expo-store-review jen když je nativní modul v buildu (starý dev client ho nemá a jinak by appka spadla). */
+function loadStoreReview(): StoreReviewModule | null {
+  if (!requireOptionalNativeModule('ExpoStoreReview')) return null;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-store-review') as StoreReviewModule;
+  } catch {
+    return null;
+  }
+}
 
 const FIRST_INSTALL_KEY = 'review_first_install_at_v1';
 const LAST_PROMPT_KEY = 'review_last_prompt_at_v1';
@@ -48,6 +61,8 @@ export async function maybeAskForReview(): Promise<void> {
     const lastMs = parseIsoMs(await AsyncStorage.getItem(LAST_PROMPT_KEY));
     if (lastMs != null && now - lastMs < MIN_PROMPT_GAP_MS) return;
 
+    const StoreReview = loadStoreReview();
+    if (!StoreReview) return;
     const available = await StoreReview.isAvailableAsync();
     if (!available) return;
 
