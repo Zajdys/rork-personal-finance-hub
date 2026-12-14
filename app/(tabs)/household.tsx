@@ -27,6 +27,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useHouseholdRenamePrompt } from '@/hooks/use-household-rename-prompt';
 import { useHouseholdActiveStore } from '@/store/household-active-store';
 import { ExpenseFormModal } from '@/components/household/ExpenseFormModal';
+import { CustomCategoryModal } from '@/components/household/CustomCategoryModal';
 import { HouseholdHeader } from '@/components/household/HouseholdHeader';
 import { HouseholdOverlayModals } from '@/components/household/HouseholdOverlayModals';
 import { HouseholdSummaryCard } from '@/components/household/HouseholdSummaryCard';
@@ -316,17 +317,8 @@ function HouseholdTabScreenContent() {
           setSettleNoteText={() => {}}
           isSavingSettlement={false}
           submitHouseholdSettlement={() => {}}
-          customCategoryModalOpen={false}
-          closeCustomCategoryModal={() => {}}
-          newCustomCategoryName=""
-          setNewCustomCategoryName={() => {}}
-          newCustomCategoryEmoji="🏠"
-          setNewCustomCategoryEmoji={() => {}}
           householdId={null}
           userId={user?.id}
-          setCustomCategory={() => {}}
-          setNewRecurringCategory={() => {}}
-          submitCustomCategory={() => {}}
           sharedReceiptFullscreenUri={null}
           setSharedReceiptFullscreenUri={() => {}}
           householdSwitcherOpen={householdSwitcherOpen}
@@ -615,7 +607,31 @@ function HouseholdTabScreenContent() {
         onOpenCustomCategoryModal={recurring.openCustomCategoryModal}
         onSubmit={recurring.upsertRecurringExpense}
         t={t}
-      />
+      >
+        {/* Vnořený do formuláře: iOS neumí otevřít druhý sourozenecký Modal, když už jeden běží */}
+        <CustomCategoryModal
+          visible={r.customCategoryModalOpen}
+          colors={colors}
+          themedInput={themedInput}
+          t={t}
+          name={r.newCustomCategoryName}
+          setName={recurring.setNewCustomCategoryName}
+          emoji={r.newCustomCategoryEmoji}
+          setEmoji={recurring.setNewCustomCategoryEmoji}
+          onClose={recurring.closeCustomCategoryModal}
+          onSubmit={() => {
+            const name = r.newCustomCategoryName.trim();
+            if (!name) return;
+            if (!activeHouseholdId || !user) {
+              recurring.setCustomCategory({ name, emoji: r.newCustomCategoryEmoji });
+              recurring.setNewRecurringCategory(name);
+              recurring.closeCustomCategoryModal();
+              return;
+            }
+            void recurring.submitCustomCategory();
+          }}
+        />
+      </ExpenseFormModal>
 
       <SharedExpenseFormModal
         visible={sh.sharedModalOpen}
@@ -669,17 +685,8 @@ function HouseholdTabScreenContent() {
         setSettleNoteText={settlements.setSettleNoteText}
         isSavingSettlement={st.isSavingSettlement}
         submitHouseholdSettlement={settlements.submitHouseholdSettlement}
-        customCategoryModalOpen={r.customCategoryModalOpen}
-        closeCustomCategoryModal={recurring.closeCustomCategoryModal}
-        newCustomCategoryName={r.newCustomCategoryName}
-        setNewCustomCategoryName={recurring.setNewCustomCategoryName}
-        newCustomCategoryEmoji={r.newCustomCategoryEmoji}
-        setNewCustomCategoryEmoji={recurring.setNewCustomCategoryEmoji}
         householdId={activeHouseholdId}
         userId={user?.id}
-        setCustomCategory={recurring.setCustomCategory}
-        setNewRecurringCategory={recurring.setNewRecurringCategory}
-        submitCustomCategory={recurring.submitCustomCategory}
         sharedReceiptFullscreenUri={sh.sharedReceiptFullscreenUri}
         setSharedReceiptFullscreenUri={shared.setSharedReceiptFullscreenUri}
         householdSwitcherOpen={householdSwitcherOpen}

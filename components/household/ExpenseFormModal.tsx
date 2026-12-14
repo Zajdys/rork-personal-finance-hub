@@ -67,6 +67,8 @@ type ExpenseFormModalProps = {
   currentUserId: string | undefined;
   onClose: () => void;
   onOpenCustomCategoryModal: () => void;
+  /** Vnořené modaly (např. vlastní kategorie) – musí být uvnitř tohoto Modalu kvůli iOS */
+  children?: React.ReactNode;
   onSubmit: () => void;
   t: TranslateFn;
 };
@@ -110,6 +112,7 @@ export function ExpenseFormModal({
   onOpenCustomCategoryModal,
   onSubmit,
   t,
+  children,
 }: ExpenseFormModalProps) {
   return (
     <Modal
@@ -559,6 +562,7 @@ export function ExpenseFormModal({
           </ScrollView>
         </View>
       </View>
+      {children}
     </Modal>
   );
 }

@@ -25,7 +25,6 @@ import {
 import { householdEmoji, type UserHousehold } from '@/store/household-active-store';
 import type { ThemeColors } from '@/constants/theme-colors';
 import { useLanguageStore } from '@/store/language-store';
-import { CUSTOM_CATEGORY_EMOJI_OPTIONS } from '@/hooks/household/utils';
 import { householdStyles as styles } from './styles';
 
 type TranslateFn = ReturnType<typeof useLanguageStore.getState>['t'];
@@ -43,18 +42,8 @@ export type HouseholdOverlayModalsProps = {
   setSettleNoteText: (v: string) => void;
   isSavingSettlement: boolean;
   submitHouseholdSettlement: () => void;
-  // custom category
-  customCategoryModalOpen: boolean;
-  closeCustomCategoryModal: () => void;
-  newCustomCategoryName: string;
-  setNewCustomCategoryName: (v: string) => void;
-  newCustomCategoryEmoji: string;
-  setNewCustomCategoryEmoji: (v: string) => void;
   householdId: string | null;
   userId: string | undefined;
-  setCustomCategory: (v: { name: string; emoji: string } | null) => void;
-  setNewRecurringCategory: (v: string) => void;
-  submitCustomCategory: () => void;
   // receipt fullscreen
   sharedReceiptFullscreenUri: string | null;
   setSharedReceiptFullscreenUri: (v: string | null) => void;
@@ -102,17 +91,8 @@ export function HouseholdOverlayModals(p: HouseholdOverlayModalsProps) {
     setSettleNoteText,
     isSavingSettlement,
     submitHouseholdSettlement,
-    customCategoryModalOpen,
-    closeCustomCategoryModal,
-    newCustomCategoryName,
-    setNewCustomCategoryName,
-    newCustomCategoryEmoji,
-    setNewCustomCategoryEmoji,
     householdId,
     userId: userIdProp,
-    setCustomCategory,
-    setNewRecurringCategory,
-    submitCustomCategory,
     sharedReceiptFullscreenUri,
     setSharedReceiptFullscreenUri,
     householdSwitcherOpen,
@@ -197,85 +177,6 @@ export function HouseholdOverlayModals(p: HouseholdOverlayModalsProps) {
         </View>
       </View>
     </Modal>
-    <Modal
-      visible={customCategoryModalOpen}
-      transparent
-      animationType="fade"
-      onRequestClose={closeCustomCategoryModal}
-      onDismiss={closeCustomCategoryModal}
-    >
-      <View style={[styles.customCategoryOverlay, { backgroundColor: colors.background }]}>
-        <Pressable
-          style={[styles.customCategoryBackdrop, { backgroundColor: colors.overlay }]}
-          onPress={closeCustomCategoryModal}
-          accessibilityRole="button"
-          accessibilityLabel={t('close')}
-        />
-        <View style={[styles.customCategoryDialog, { backgroundColor: colors.card }]}>
-          <Text style={[styles.modalTitleInHeader, { color: colors.text, marginBottom: 16 }]} numberOfLines={2}>
-            {t('hhCustomCategoryTitle')}
-          </Text>
-          <TextInput
-            style={themedInput}
-            placeholder={t('hhCategoryNamePlaceholder')}
-            placeholderTextColor={colors.textSecondary}
-            value={newCustomCategoryName}
-            onChangeText={setNewCustomCategoryName}
-          />
-          <Text style={[styles.fieldLabel, { color: colors.text }]}>{t('hhIcon')}</Text>
-          <ScrollView
-            style={styles.emojiGridScroll}
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.emojiGrid}>
-              {CUSTOM_CATEGORY_EMOJI_OPTIONS.map((em) => {
-                const selected = newCustomCategoryEmoji === em;
-                return (
-                  <TouchableOpacity
-                    key={em}
-                    style={[
-                      styles.emojiCell,
-                      { backgroundColor: colors.muted, borderColor: colors.border },
-                      selected && { backgroundColor: colors.primary, borderColor: colors.primary },
-                    ]}
-                    onPress={() => setNewCustomCategoryEmoji(em)}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.emojiCellText}>{em}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </ScrollView>
-          <TouchableOpacity
-            style={[
-              styles.primaryButton,
-              { backgroundColor: colors.primary },
-              !newCustomCategoryName.trim() && { opacity: 0.5 },
-            ]}
-            onPress={() => {
-              const name = newCustomCategoryName.trim();
-              if (!name) return;
-              if (!householdId || !user) {
-                setCustomCategory({ name, emoji: newCustomCategoryEmoji });
-                setNewRecurringCategory(name);
-                closeCustomCategoryModal();
-                return;
-              }
-              void submitCustomCategory();
-            }}
-            disabled={!newCustomCategoryName.trim()}
-          >
-            <Text style={styles.primaryButtonText}>{t('confirm')}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.secondaryButton, { backgroundColor: colors.muted }]} onPress={closeCustomCategoryModal}>
-            <Text style={[styles.secondaryButtonText, { color: colors.text }]}>{t('cancel')}</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
-
     <Modal
       visible={sharedReceiptFullscreenUri != null}
       transparent
