@@ -273,6 +273,9 @@ export const householdStyles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
   },
   notifBannerText: { fontSize: 13, color: '#64748B', textAlign: 'center', lineHeight: 18 },
+  notifBannerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  notifBannerMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  notifBannerTextLeft: { flex: 1, textAlign: 'left' },
   section: { marginHorizontal: 20, marginTop: 20 },
   expenseTabBar: {
     flexDirection: 'row',

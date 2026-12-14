@@ -11,9 +11,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { FocusStatusBar } from '@/components/FocusStatusBar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
+  Bell,
   ChevronLeft,
   ChevronRight,
   PlusCircle,
+  X,
   Users,
   Wallet,
   PieChart,
@@ -436,8 +438,28 @@ function HouseholdTabScreenContent() {
           </LinearGradient>
 
           {r.notifPermissionDenied ? (
-            <View style={[styles.notifBanner, { backgroundColor: colors.muted }]}>
-              <Text style={[styles.notifBannerText, { color: colors.textSecondary }]}>{t('hhEnableNotifications')}</Text>
+            <View style={[styles.notifBanner, styles.notifBannerRow, { backgroundColor: colors.muted }]}>
+              <TouchableOpacity
+                style={styles.notifBannerMain}
+                onPress={() => void recurring.enableNotifications()}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityHint={t('hhEnableNotificationsHint')}
+              >
+                <Bell size={16} color={colors.primary} />
+                <Text style={[styles.notifBannerText, styles.notifBannerTextLeft, { color: colors.text }]}>
+                  {t('hhEnableNotifications')}
+                  <Text style={{ color: colors.primary, fontWeight: '600' }}>{'  '}{t('hhEnableNotificationsCta')}</Text>
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={recurring.dismissNotifBanner}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('close')}
+              >
+                <X size={18} color={colors.textSecondary} />
+              </TouchableOpacity>
             </View>
           ) : null}
 

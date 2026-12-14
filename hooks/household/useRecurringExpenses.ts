@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Keyboard, PanResponder, Platform } from 'react-native';
+import { Alert, AppState, Keyboard, Linking, PanResponder, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { useDraggableList } from '@/lib/use-draggable-list';
 import {
@@ -52,6 +53,8 @@ type UseRecurringExpensesParams = {
   householdId: string | null;
   members: Member[];
 };
+
+const NOTIF_BANNER_DISMISSED_KEY = 'household_notif_banner_dismissed_v1';
 
 export function useRecurringExpenses({ householdId, members }: UseRecurringExpensesParams) {
   const { t } = useLanguageStore();
@@ -363,10 +366,50 @@ export function useRecurringExpenses({ householdId, members }: UseRecurringExpen
       setNotifPermissionDenied(false);
       return;
     }
-    void Notifications.getPermissionsAsync().then(({ status }) => {
-      setNotifPermissionDenied(status !== 'granted');
+    const check = () => {
+      void Promise.all([
+        Notifications.getPermissionsAsync(),
+        AsyncStorage.getItem(NOTIF_BANNER_DISMISSED_KEY),
+      ]).then(([{ status }, dismissed]) => {
+        setNotifPermissionDenied(status !== 'granted' && dismissed !== '1');
+      });
+    };
+    check();
+    // Po návratu z Nastavení telefonu znovu ověřit (uživatel mohl notifikace zapnout)
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') check();
     });
+    return () => sub.remove();
   }, [householdId]);
+
+  /** Ťuknutí na banner: zeptat se systémovým dialogem, jinak otevřít nastavení appky v telefonu. */
+  const enableNotifications = useCallback(async () => {
+    try {
+      const current = await Notifications.getPermissionsAsync();
+      if (current.status !== 'granted' && current.canAskAgain) {
+        const res = await Notifications.requestPermissionsAsync();
+        if (res.status === 'granted') {
+          setNotifPermissionDenied(false);
+          return;
+        }
+        if (res.canAskAgain) return;
+      }
+      if (current.status === 'granted') {
+        setNotifPermissionDenied(false);
+        return;
+      }
+      await Linking.openSettings();
+    } catch (e) {
+      console.warn('[household] enableNotifications', e);
+      void Linking.openSettings();
+    }
+  }, []);
+
+  /** Křížek na banneru: skrýt natrvalo (dokud si to uživatel nezapne). */
+  const dismissNotifBanner = useCallback(() => {
+    setNotifPermissionDenied(false);
+    void AsyncStorage.setItem(NOTIF_BANNER_DISMISSED_KEY, '1');
+  }, []);
 
   const setRecurringMyPaid = async (id: string, dueDate: string, value: boolean) => {
     if (!user || !householdId) return;
@@ -765,5 +808,7 @@ export function useRecurringExpenses({ householdId, members }: UseRecurringExpen
     upsertRecurringExpense,
     deleteRecurringExpense,
     showRecurringReorderAlert,
+    enableNotifications,
+    dismissNotifBanner,
   };
 }

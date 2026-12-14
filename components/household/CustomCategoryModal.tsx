@@ -2,7 +2,6 @@ import React from 'react';
 import {
   Modal,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -12,7 +11,6 @@ import {
 } from 'react-native';
 import type { ThemeColors } from '@/constants/theme-colors';
 import { useLanguageStore } from '@/store/language-store';
-import { CUSTOM_CATEGORY_EMOJI_OPTIONS } from '@/hooks/household/utils';
 import { householdStyles as styles } from './styles';
 
 type TranslateFn = ReturnType<typeof useLanguageStore.getState>['t'];
@@ -29,6 +27,17 @@ type Props = {
   onClose: () => void;
   onSubmit: () => void;
 };
+
+/** Z nového textu vezme jen nově napsaný znak/emoji (max. jedno emoji, i složené jako 👨‍👩‍👧). */
+function pickEmoji(text: string, prev: string): string {
+  let next = text.trim();
+  if (prev && next.length > prev.length && next.includes(prev)) {
+    next = next.replace(prev, '').trim();
+  }
+  const chars = Array.from(next);
+  // složené emoji (ZWJ, vlajky, odstíny pleti) mají víc kódových bodů – ořízneme rozumně
+  return chars.slice(0, 8).join('');
+}
 
 /**
  * Dialog „Vlastní kategorie“ v domácnosti.
@@ -66,37 +75,27 @@ export function CustomCategoryModal({
             placeholderTextColor={colors.textSecondary}
             value={name}
             onChangeText={setName}
-            autoFocus
             returnKeyType="done"
             onSubmitEditing={() => canSubmit && onSubmit()}
           />
           <Text style={[styles.fieldLabel, { color: colors.text }]}>{t('hhIcon')}</Text>
-          <ScrollView
-            style={styles.emojiGridScroll}
-            nestedScrollEnabled
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.emojiGrid}>
-              {CUSTOM_CATEGORY_EMOJI_OPTIONS.map((em) => {
-                const selected = emoji === em;
-                return (
-                  <TouchableOpacity
-                    key={em}
-                    style={[
-                      styles.emojiCell,
-                      { backgroundColor: colors.muted, borderColor: colors.border },
-                      selected && { backgroundColor: colors.primary, borderColor: colors.primary },
-                    ]}
-                    onPress={() => setEmoji(em)}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.emojiCellText}>{em}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </ScrollView>
+          <TextInput
+            style={[
+              themedInput,
+              { fontSize: 34, textAlign: 'center', paddingVertical: 10, width: 84, alignSelf: 'center' },
+            ]}
+            value={emoji}
+            onChangeText={(text) => setEmoji(pickEmoji(text, emoji))}
+            placeholder="🙂"
+            placeholderTextColor={colors.textSecondary}
+            autoCorrect={false}
+            autoCapitalize="none"
+            selectTextOnFocus
+            accessibilityLabel={t('hhIcon')}
+          />
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary, textAlign: 'center', fontWeight: '400', fontSize: 12 }]}>
+            {t('hhCustomCategoryEmojiHint')}
+          </Text>
           <TouchableOpacity
             style={[styles.primaryButton, { backgroundColor: colors.primary }, !canSubmit && { opacity: 0.5 }]}
             onPress={onSubmit}
