@@ -67,6 +67,45 @@ function expirationIsoFromEvent(event: Record<string, unknown>): string | null {
   return null;
 }
 
+function num(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+async function logRevenueEvent(event: Record<string, unknown>, type: string, appUserId: string) {
+  try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    if (!supabaseUrl || !serviceKey) return;
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const tsMs = num(event.event_timestamp_ms) ?? num(event.purchased_at_ms) ?? Date.now();
+    const id = String(event.id ?? `${type}-${appUserId}-${tsMs}`);
+    const { error } = await admin.from('revenue_events').upsert(
+      {
+        id,
+        type,
+        app_user_id: appUserId || null,
+        product_id: (event.product_id as string) ?? null,
+        store: (event.store as string) ?? null,
+        environment: (event.environment as string) ?? null,
+        period_type: (event.period_type as string) ?? null,
+        price_usd: num(event.price),
+        price_local: num(event.price_in_purchased_currency),
+        currency: (event.currency as string) ?? null,
+        country_code: (event.country_code as string) ?? null,
+        event_at: new Date(tsMs).toISOString(),
+        raw: event,
+      },
+      { onConflict: 'id', ignoreDuplicates: true },
+    );
+    if (error) console.warn('[rc-webhook] log failed', error.message);
+  } catch (e) {
+    console.warn('[rc-webhook] log exception', String(e));
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405 });
@@ -87,6 +126,9 @@ Deno.serve(async (req) => {
   const event = (root.event ?? root) as Record<string, unknown>;
   const type = String(event.type ?? '').toUpperCase();
   const appUserId = String(event.app_user_id ?? '').trim();
+
+  // Log každé události pro admin přehled (public.revenue_events) – chyba logu nesmí zablokovat webhook.
+  await logRevenueEvent(event, type, appUserId);
 
   if (!appUserId || appUserId.startsWith('$RCAnonymousID')) {
     return new Response(JSON.stringify({ ok: true, skipped: 'anonymous' }), {
