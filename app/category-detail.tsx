@@ -46,6 +46,9 @@ function bulkDeleteMessage(count: number, t: ReturnType<typeof useLanguageStore.
   return t('bulkDeleteConfirmMany', { count });
 }
 
+/** Kdy naposledy detail kategorie stáhl transakce z DB (sdíleno mezi otevřeními). */
+let lastCategoryRefreshAt = 0;
+
 /** Stejné defaultní čtení kategorie jako `rowToTransaction` (prázdné = Ostatní). */
 function displayCategory(t: Transaction): string {
   return mainCategoryName(t.category, t.subcategory);
@@ -125,7 +128,9 @@ export default function CategoryDetailScreen() {
   }, [user?.id, loadPlan]);
 
   const filteredAll = useFilteredTransactions();
-  const [listLoading, setListLoading] = useState(!isLoaded);
+  const [listLoading, setListLoading] = useState(
+    () => !isLoaded && useFinanceStore.getState().transactions.length === 0,
+  );
   const [listError, setListError] = useState<string | null>(null);
 
   const transactions = useMemo(() => {
@@ -145,18 +150,18 @@ export default function CategoryDetailScreen() {
           if (type === 'income') return isIncomeForReport(t);
           return isExpenseForReport(t) || isRefundTransaction(t);
         });
-    const byTypeAndDate =
-      ym !== null
+    // Týden / rok má přednost před měsícem (dřív se tiše použil vybraný měsíc z Přehledu → prázdný seznam).
+    const usePeriod = periodForDetail === 'week' || periodForDetail === 'year';
+    const reference = ym ? new Date(ym.y, ym.m - 1, 15) : new Date();
+    const byTypeAndDate = usePeriod
+      ? viewingExcluded
+        ? filterTransfersByPeriod(all, type, periodForDetail, reference).filter((t) =>
+            viewingExcludedInvestice ? t.category === 'Investice' : t.category !== 'Investice',
+          )
+        : filterTransactionsByPeriod(byType, type, periodForDetail, reference)
+      : ym !== null
         ? getMonthTransactions(byType, ym.y, ym.m)
-        : periodForDetail
-          ? viewingExcluded
-            ? filterTransfersByPeriod(all, type, periodForDetail).filter((t) =>
-                viewingExcludedInvestice
-                  ? t.category === 'Investice'
-                  : t.category !== 'Investice',
-              )
-            : filterTransactionsByPeriod(byType, type, periodForDetail)
-          : byType;
+        : byType;
     const byCategory = viewingExcluded
       ? byTypeAndDate
       : byTypeAndDate.filter((t) => transactionMatchesCategory(t, category));
@@ -171,9 +176,16 @@ export default function CategoryDetailScreen() {
         return;
       }
       setListError(null);
-      setListLoading(true);
+      // Data už ve store máme → ukaž je hned a obnov potichu na pozadí (max. 1× za minutu).
+      const hasCached = useFinanceStore.getState().transactions.length > 0;
+      if (hasCached && Date.now() - lastCategoryRefreshAt < 60_000) {
+        setListLoading(false);
+        return;
+      }
+      if (!hasCached) setListLoading(true);
       const result = await loadTransactionsFromSupabase();
-      if (!result.ok) {
+      lastCategoryRefreshAt = Date.now();
+      if (!result.ok && !hasCached) {
         setListError(result.error ?? t('auth.genericError'));
       }
       setListLoading(false);
@@ -252,7 +264,7 @@ export default function CategoryDetailScreen() {
       ? { targetAmount: legacyGoal.targetAmount }
       : undefined;
 
-  const budgetPercentage = categoryGoal
+  const budgetPercentage = categoryGoal && periodForDetail !== 'week' && periodForDetail !== 'year'
     ? Math.round((totalAmount / categoryGoal.targetAmount) * 100)
     : null;
   

@@ -290,7 +290,8 @@ export default function IncomeDetailScreen() {
             params: {
               category: category.category,
               type: 'income',
-              ...(selectedPeriod === 'month' ? { month: effectiveYm } : { period: selectedPeriod }),
+              month: effectiveYm,
+                period: selectedPeriod,
             },
           })
         }

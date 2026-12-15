@@ -417,7 +417,8 @@ export default function ExpenseDetailScreen() {
               params: {
                 category: category.category,
                 type: 'expense',
-                ...(selectedPeriod === 'month' ? { month: effectiveYm } : { period: selectedPeriod }),
+                month: effectiveYm,
+                period: selectedPeriod,
               },
             })
           }
