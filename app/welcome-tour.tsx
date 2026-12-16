@@ -476,27 +476,28 @@ export default function WelcomeTourScreen() {
             <View style={styles.ctaRow}>
               <TouchableOpacity
                 style={[styles.ctaBtnHalf, styles.ctaPrimary]}
-                onPress={() => void finishAndGo('/(tabs)/add')}
-                disabled={busy}
-                activeOpacity={0.9}
-              >
-                <PiggyBank color="white" size={22} />
-                <Text style={[styles.ctaBtnText, { color: 'white' }]}>
-                  {t('welcomeTourAddTransaction')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.ctaBtnHalf, styles.ctaSecondary]}
                 onPress={() => void finishAndGo('/bank-import')}
                 disabled={busy}
                 activeOpacity={0.9}
               >
-                <FileUp color="#E9D5FF" size={22} />
-                <Text style={[styles.ctaBtnText, { color: '#E9D5FF' }]}>
+                <FileUp color="white" size={22} />
+                <Text style={[styles.ctaBtnText, { color: 'white' }]}>
                   {t('welcomeTourUploadStatement')}
                 </Text>
               </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.ctaBtnHalf, styles.ctaSecondary]}
+                onPress={() => void finishAndGo('/(tabs)/add')}
+                disabled={busy}
+                activeOpacity={0.9}
+              >
+                <PiggyBank color="#E9D5FF" size={22} />
+                <Text style={[styles.ctaBtnText, { color: '#E9D5FF' }]}>
+                  {t('welcomeTourAddTransaction')}
+                </Text>
+              </TouchableOpacity>
             </View>
+            <Text style={styles.ctaHint}>{t('welcomeTourImportHint')}</Text>
           </View>
         </View>
       );
@@ -579,12 +580,12 @@ export default function WelcomeTourScreen() {
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
-                style={styles.nextBtnSolid}
+                style={styles.nextBtnGhost}
                 onPress={() => void finishAndGo('/(tabs)')}
                 disabled={busy}
-                activeOpacity={0.9}
+                activeOpacity={0.7}
               >
-                <Text style={styles.nextBtnText}>{t('welcomeTourGoOverview')}</Text>
+                <Text style={styles.nextBtnGhostText}>{t('welcomeTourExploreFirst')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -854,6 +855,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
+  ctaHint: {
+    marginTop: 14,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    color: 'rgba(255,255,255,0.6)',
+    maxWidth: 320,
+  },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 10,
@@ -889,6 +898,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: 'white',
+  },
+  nextBtnGhost: {
+    paddingVertical: 16,
+    alignItems: 'center',
+    borderRadius: 14,
+  },
+  nextBtnGhostText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.7)',
   },
   nextBtnMuted: {
     borderRadius: 14,

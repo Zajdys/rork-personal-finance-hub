@@ -41,6 +41,7 @@ import {
   Check,
   Lock,
   User as UserIcon,
+  FileUp,
 } from 'lucide-react-native';
 import { useDraggableList } from '@/lib/use-draggable-list';
 import {
@@ -1945,11 +1946,14 @@ export default function DashboardScreen() {
           <LoadingSkeleton loading variant="list" />
         ) : !remoteTxLoading && recentTransactions.length === 0 ? (
           <EmptyState
-            title={t('noTransactionsYet')}
-            description={t('startAddingTransactions')}
-            icon={<DollarSign color={colors.textSecondary} size={48} />}
-            actionLabel={t('addTransaction')}
-            onAction={() => setQuickAdd({ open: true, type: 'expense' })}
+            title={t('dashboardEmptyImportTitle')}
+            description={t('dashboardEmptyImportBody')}
+            icon={<FileUp color={colors.primary} size={44} />}
+            actionLabel={t('dashboardEmptyImportCta')}
+            actionIcon={<FileUp color={colors.onPrimary} size={18} />}
+            onAction={() => safePush('/bank-import')}
+            secondaryActionLabel={t('dashboardEmptyAddManually')}
+            onSecondaryAction={() => setQuickAdd({ open: true, type: 'expense' })}
           />
         ) : (
           recentTransactions.map((transaction) => (
@@ -2098,11 +2102,14 @@ export default function DashboardScreen() {
           <LoadingSkeleton loading variant="list" />
         ) : !remoteTxLoading && recentTransactions.length === 0 ? (
           <EmptyState
-            title={t('noTransactionsYet')}
-            description={t('startAddingTransactions')}
-            icon={<DollarSign color={colors.textSecondary} size={48} />}
-            actionLabel={t('addTransaction')}
-            onAction={() => setQuickAdd({ open: true, type: 'expense' })}
+            title={t('dashboardEmptyImportTitle')}
+            description={t('dashboardEmptyImportBody')}
+            icon={<FileUp color={colors.primary} size={44} />}
+            actionLabel={t('dashboardEmptyImportCta')}
+            actionIcon={<FileUp color={colors.onPrimary} size={18} />}
+            onAction={() => safePush('/bank-import')}
+            secondaryActionLabel={t('dashboardEmptyAddManually')}
+            onSecondaryAction={() => setQuickAdd({ open: true, type: 'expense' })}
           />
         ) : (
           recentTransactions.map((transaction) => (

@@ -18,6 +18,9 @@ type Props = {
   onAction?: () => void;
   /** Volitelná ikona v CTA (např. Upload). */
   actionIcon?: React.ReactNode;
+  /** Volitelná druhá (méně výrazná) akce pod hlavním CTA. */
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   actionTestID?: string;
@@ -34,6 +37,8 @@ export function EmptyState({
   actionLabel,
   onAction,
   actionIcon,
+  secondaryActionLabel,
+  onSecondaryAction,
   style,
   testID = 'empty-state',
   actionTestID,
@@ -64,6 +69,19 @@ export function EmptyState({
         >
           {actionIcon}
           <Text style={[styles.buttonText, { color: colors.onPrimary }]}>{actionLabel}</Text>
+        </TouchableOpacity>
+      ) : null}
+      {secondaryActionLabel && onSecondaryAction ? (
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={onSecondaryAction}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          testID={`${testID}-secondary-action`}
+        >
+          <Text style={[styles.secondaryButtonText, { color: colors.primary }]}>
+            {secondaryActionLabel}
+          </Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -105,6 +123,15 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontSize: 15,
+    fontWeight: '600',
+  },
+  secondaryButton: {
+    marginTop: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+  secondaryButtonText: {
+    fontSize: 14,
     fontWeight: '600',
   },
 });
