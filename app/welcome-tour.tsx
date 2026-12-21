@@ -555,6 +555,10 @@ export default function WelcomeTourScreen() {
             keyExtractor={(s) => s.key}
             horizontal
             pagingEnabled
+            // Android: FlatList má removeClippedSubviews ve výchozím stavu zapnuté a v kombinaci
+            // se zIndex uvnitř slidů padá na „getChildDrawingOrder() returned invalid index“
+            // (Sentry, 1.1.3). Slidů je pár, takže vypnutí nemá vliv na výkon.
+            removeClippedSubviews={false}
             showsHorizontalScrollIndicator={false}
             bounces={false}
             onMomentumScrollEnd={onScrollEnd}
