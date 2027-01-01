@@ -21,3 +21,19 @@ entrypoint = "./functions/fio-sync/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/sync-transactions/index.ts"
+
+[functions.lunchflow-connect]
+enabled = true
+verify_jwt = true
+
+[functions.lunchflow-sync]
+enabled = true
+verify_jwt = true
+
+[functions.lunchflow-return]
+enabled = true
+verify_jwt = false
+
+[functions.lunchflow-refresh]
+enabled = true
+verify_jwt = false

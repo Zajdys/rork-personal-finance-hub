@@ -46,6 +46,7 @@ import { readCsvTextFromUri, parseBankStatementCsv, type ParsedImportRow } from 
 import { parseBankPdfWithPdfCo, PDF_PARSE_LOGIN_REQUIRED } from '@/lib/parse-bank-pdf-api';
 import { csvBankIdToSource, resolvePdfImportSource } from '@/lib/bank-import-source';
 import { invokeFioSync } from '@/lib/fio-sync-client';
+import { LUNCHFLOW_ENABLED } from '@/lib/lunchflow-client';
 import { logAndGetUserFacingError } from '@/lib/user-facing-error';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import {
@@ -1252,6 +1253,25 @@ export default function BankImportScreen() {
             </Text>
           </TouchableOpacity>
         )}
+
+        {LUNCHFLOW_ENABLED ? (
+          <TouchableOpacity
+            style={[styles.fioCard, { backgroundColor: colors.card, borderColor: colors.primary }]}
+            onPress={() => router.push('/bank-connect')}
+            accessibilityRole="button"
+            testID="bank-import-connect-bank"
+          >
+            <Text style={[styles.fioTitle, { color: colors.text }]}>
+              {tr('⚡ Připojit banku automaticky (beta)', '⚡ Connect your bank automatically (beta)')}
+            </Text>
+            <Text style={[styles.fioSub, { color: colors.textSecondary }]}>
+              {tr(
+                'Platby se budou načítat samy, bez stahování výpisů. Česká spořitelna, ČSOB, KB, Raiffeisen, Moneta, Fio, Air Bank a další.',
+                'Payments load on their own, no statements to download. Česká spořitelna, ČSOB, KB, Raiffeisen, Moneta, Fio, Air Bank and more.',
+              )}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         <PremiumGate feature="fio_sync" requireOwnPremium compact>
         <View style={[styles.fioCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
