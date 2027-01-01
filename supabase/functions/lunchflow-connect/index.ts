@@ -1,14 +1,14 @@
-// Vytvoří connect session u Lunch Flow a vrátí jednorázový odkaz na připojení banky.
+// Připraví uživatele u Lunch Flow a vrátí odkaz na jejich hostovanou stránku (OAuth):
+// uživatel potvrdí e-mail jednorázovým kódem, připojí banku a vrátí se do appky.
 import {
   adminClient,
+  authorizeUrl,
   corsHeaders,
   ensureLunchFlowUser,
   errorResponse,
   json,
-  lf,
-  REFRESH_URL,
+  LunchFlowError,
   requireUser,
-  RETURN_URL,
 } from '../_shared/lunchflow.ts';
 
 Deno.serve(async (req) => {
@@ -16,27 +16,18 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   try {
-    const userId = await requireUser(req);
+    const user = await requireUser(req);
+    if (!user.email) {
+      throw new LunchFlowError('K připojení banky potřebuješ účet s e-mailem.', 400, 'email_required', false, null);
+    }
     const admin = adminClient();
-    // Rychlejší cesta: už registrovaného uživatele nemusíme u Lunch Flow registrovat znovu.
-    const { data: known } = await admin.from('lunchflow_users').select('lf_user_id').eq('user_id', userId).maybeSingle();
-    const lfUserId = known?.lf_user_id ?? (await ensureLunchFlowUser(admin, userId)).lfUserId;
+    await ensureLunchFlowUser(admin, user.id, user.email);
 
-    const session = await lf<{ session_id: string; url: string; expires_at: string }>('/connect-sessions', {
-      method: 'POST',
-      headers: { 'Idempotency-Key': crypto.randomUUID() },
-      body: {
-        user: { user_id: lfUserId },
-        return_url: RETURN_URL,
-        refresh_url: REFRESH_URL,
-        state: userId,
-      },
-    });
+    // Náhodný state: po návratu podle něj najdeme uživatele a ověříme, že návrat patří k tomuto pokusu.
+    const state = crypto.randomUUID();
+    await admin.from('lunchflow_sessions').insert({ session_id: state, user_id: user.id, status: 'oauth_pending' });
 
-    await admin.from('lunchflow_sessions').insert({ session_id: session.session_id, user_id: userId });
-
-    // URL obsahuje tajnou část za #, nelogovat.
-    return json({ url: session.url, session_id: session.session_id, expires_at: session.expires_at });
+    return json({ url: authorizeUrl(user.email, state), session_id: state, email: user.email });
   } catch (e) {
     return errorResponse(e);
   }

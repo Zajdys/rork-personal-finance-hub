@@ -49,8 +49,8 @@ async function call<T>(fn: 'lunchflow-connect' | 'lunchflow-sync', label: string
   );
 }
 
-/** Vytvoří jednorázový odkaz na připojení banky (platí 10 minut, jen jednou). */
-export function createBankConnectLink(): Promise<{ url: string; session_id: string; expires_at: string }> {
+/** Vrátí odkaz na stránku partnera, kde uživatel potvrdí e-mail kódem a připojí banku. */
+export function createBankConnectLink(): Promise<{ url: string; session_id: string; email: string }> {
   return call('lunchflow-connect', 'lunchflow-connect');
 }
 

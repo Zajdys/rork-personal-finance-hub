@@ -102,6 +102,13 @@ export default function BankConnectScreen() {
 
   // Načíst stav při otevření; po návratu z připojení (deep link) rovnou stáhnout transakce.
   useEffect(() => {
+    if (params.status === 'cancelled' || params.status === 'error') {
+      setLoading(false);
+      Alert.alert(
+        tr('Připojení nedokončeno', 'Connection not finished'),
+        tr('Banku se nepodařilo připojit. Můžeš to zkusit znovu.', 'The bank was not connected. You can try again.'),
+      );
+    }
     if (params.status === 'expired') {
       setLoading(false);
       Alert.alert(
@@ -152,9 +159,22 @@ export default function BankConnectScreen() {
   const connect = async () => {
     setOpening(true);
     try {
-      const { url } = await createBankConnectLink();
-      waitingForReturn.current = true;
-      await Linking.openURL(url);
+      const { url, email } = await createBankConnectLink();
+      const go = async () => {
+        waitingForReturn.current = true;
+        await Linking.openURL(url);
+      };
+      Alert.alert(
+        tr('Přijde ti e-mail s kódem', 'You’ll get an email with a code'),
+        tr(
+          `Partner Lunch Flow ti pro ověření pošle jednorázový kód na ${email}. Zadáš ho na další stránce a pak vybereš banku.`,
+          `Our partner Lunch Flow will send a one-time code to ${email}. Enter it on the next page, then choose your bank.`,
+        ),
+        [
+          { text: tr('Zrušit', 'Cancel'), style: 'cancel' },
+          { text: tr('Pokračovat', 'Continue'), onPress: () => void go() },
+        ],
+      );
     } catch (e) {
       Alert.alert(tr('Chyba', 'Error'), logAndGetUserFacingError('lunchflow-connect', e));
     } finally {
@@ -262,8 +282,8 @@ export default function BankConnectScreen() {
           ))}
           <Text style={[styles.note, { color: colors.textSecondary }]}>
             {tr(
-              'Stránka partnera pro výběr banky je zatím v angličtině: vyber banku, přihlas se a potvrď, které účty chceš sdílet. Pak tě to vrátí zpět do MoneyBuddy.',
-              'The partner’s bank selection page is in English: choose your bank, sign in and confirm which accounts to share. You’ll then be taken back to MoneyBuddy.',
+              'Jak to proběhne (stránka partnera je zatím v angličtině): 1) zadáš kód, který ti přijde e-mailem, 2) vybereš banku a přihlásíš se, 3) potvrdíš, které účty chceš sdílet. Pak tě to vrátí zpět do MoneyBuddy.',
+              'How it works (the partner page is in English): 1) enter the code we email you, 2) choose your bank and sign in, 3) confirm which accounts to share. You’ll then be taken back to MoneyBuddy.',
             )}
           </Text>
         </View>

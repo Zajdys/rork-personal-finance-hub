@@ -77,37 +77,63 @@ export function adminClient(): SupabaseClient {
   });
 }
 
-/** Ověří JWT z hlavičky a vrátí id přihlášeného uživatele. */
-export async function requireUser(req: Request): Promise<string> {
+/** Ověří JWT z hlavičky a vrátí přihlášeného uživatele (id + e-mail). */
+export async function requireUser(req: Request): Promise<{ id: string; email: string | null }> {
   const auth = req.headers.get('Authorization') ?? '';
   const token = auth.replace(/^Bearer\s+/i, '');
   if (!token) throw new LunchFlowError('Nepřihlášený uživatel.', 401, 'unauthorized', false, null);
   const { data, error } = await adminClient().auth.getUser(token);
   if (error || !data.user) throw new LunchFlowError('Nepřihlášený uživatel.', 401, 'unauthorized', false, null);
-  return data.user.id;
+  return { id: data.user.id, email: data.user.email ?? null };
 }
 
 /**
- * Lunch Flow potřebuje e-mail. Posíláme zástupný e-mail odvozený z id, aby
- * k nim neodcházel skutečný e-mail uživatele (méně osobních údajů u třetí strany).
+ * Zaregistruje (nebo znovu načte) uživatele u Lunch Flow a vrátí čerstvé tokeny.
+ * OAuth tok (Salt Edge) potřebuje skutečný e-mail: Lunch Flow na něj pošle jednorázový kód.
  */
-export function pseudonymEmail(userId: string): string {
-  return `mb-${userId}@users.moneybuddy.cz`;
-}
-
-/** Zaregistruje (nebo znovu načte) uživatele u Lunch Flow a vrátí čerstvé tokeny. */
-export async function ensureLunchFlowUser(admin: SupabaseClient, userId: string): Promise<{
+export async function ensureLunchFlowUser(admin: SupabaseClient, userId: string, email: string): Promise<{
   lfUserId: string;
   accessToken: string;
 }> {
   const reg = await lf<{ user_id: string; access_token: string }>('/users', {
     method: 'POST',
-    body: { email: pseudonymEmail(userId), external_user_id: userId },
+    body: { email, external_user_id: userId },
   });
   await admin
     .from('lunchflow_users')
-    .upsert({ user_id: userId, lf_user_id: reg.user_id }, { onConflict: 'user_id' });
+    .upsert({ user_id: userId, lf_user_id: reg.user_id, lf_email: email }, { onConflict: 'user_id' });
   return { lfUserId: reg.user_id, accessToken: reg.access_token };
+}
+
+/** Adresa hostované stránky Lunch Flow pro přihlášení e-mailem a připojení banky (OAuth). */
+export function authorizeUrl(email: string, state: string): string {
+  const q = new URLSearchParams({
+    client_id: Deno.env.get('LUNCHFLOW_CLIENT_ID') ?? '',
+    redirect_uri: RETURN_URL,
+    email,
+    state,
+  });
+  return `${LF_BASE}/api/platform/oauth/authorize?${q.toString()}`;
+}
+
+/** Výměna autorizačního kódu po návratu z Lunch Flow. */
+export async function exchangeCode(code: string): Promise<{ user_id?: string }> {
+  const res = await fetch(`${LF_BASE}/api/platform/oauth/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: RETURN_URL,
+      client_id: Deno.env.get('LUNCHFLOW_CLIENT_ID') ?? '',
+      client_secret: Deno.env.get('LUNCHFLOW_CLIENT_SECRET') ?? '',
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new LunchFlowError(data?.message || `Lunch Flow HTTP ${res.status}`, res.status, data?.code ?? null, false, data?.request_id ?? null);
+  }
+  return data;
 }
 
 export function errorResponse(e: unknown): Response {

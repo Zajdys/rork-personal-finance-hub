@@ -51,34 +51,22 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
 
   try {
-    const userId = await requireUser(req);
+    const user = await requireUser(req);
+    const userId = user.id;
     const admin = adminClient();
 
-    const { data: lfUser } = await admin.from('lunchflow_users').select('lf_user_id').eq('user_id', userId).maybeSingle();
-    if (!lfUser) return json({ connected: false, imported: 0, connections: [] });
-
-    // 1) Dořešit otevřené connect sessions (výsledek neověřujeme z prohlížeče, ale ze serveru).
-    const { data: openSessions } = await admin
-      .from('lunchflow_sessions')
-      .select('session_id')
+    const { data: lfUser } = await admin
+      .from('lunchflow_users')
+      .select('lf_user_id,lf_email')
       .eq('user_id', userId)
-      .in('status', ['created', 'open', 'consented']);
-    for (const s of openSessions ?? []) {
-      try {
-        const info = await lf<{ status: string; exit_status: string | null }>(`/connect-sessions/${s.session_id}`);
-        await admin
-          .from('lunchflow_sessions')
-          .update({ status: info.status, exit_status: info.exit_status, checked_at: new Date().toISOString() })
-          .eq('session_id', s.session_id);
-      } catch (e) {
-        console.warn('[lunchflow-sync] session check', s.session_id, (e as Error).message);
-      }
-    }
+      .maybeSingle();
+    const lfEmail = lfUser?.lf_email ?? user.email;
+    if (!lfUser || !lfEmail) return json({ connected: false, imported: 0, connections: [] });
 
-    // 2) Čerstvý access token (POST /users vrací nové tokeny pro už registrovaného uživatele).
-    const { accessToken } = await ensureLunchFlowUser(admin, userId);
+    // Čerstvý access token (POST /users vrací nové tokeny pro už registrovaného uživatele).
+    const { accessToken } = await ensureLunchFlowUser(admin, userId, lfEmail);
 
-    // 3) Připojení (banky)
+    // Připojení (banky)
     const conns = await lf<{ connections: LfConnection[] }>('/connections?limit=200', { bearer: accessToken });
     const now = new Date().toISOString();
     if (conns.connections.length) {
@@ -98,7 +86,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 4) Účty a transakce
+    // Účty a transakce
     const { accounts } = await lf<{ accounts: LfAccount[] }>('/accounts', { bearer: accessToken });
 
     const { data: links } = await admin
