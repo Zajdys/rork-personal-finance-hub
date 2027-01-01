@@ -18,7 +18,9 @@ Deno.serve(async (req) => {
   try {
     const userId = await requireUser(req);
     const admin = adminClient();
-    const { lfUserId } = await ensureLunchFlowUser(admin, userId);
+    // Rychlejší cesta: už registrovaného uživatele nemusíme u Lunch Flow registrovat znovu.
+    const { data: known } = await admin.from('lunchflow_users').select('lf_user_id').eq('user_id', userId).maybeSingle();
+    const lfUserId = known?.lf_user_id ?? (await ensureLunchFlowUser(admin, userId)).lfUserId;
 
     const session = await lf<{ session_id: string; url: string; expires_at: string }>('/connect-sessions', {
       method: 'POST',

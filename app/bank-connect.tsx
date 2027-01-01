@@ -110,7 +110,32 @@ export default function BankConnectScreen() {
       );
       return;
     }
-    void sync({ silent: params.status !== 'done' });
+    if (params.status === 'done') {
+      void sync();
+      return;
+    }
+    // Při běžném otevření jen rychle načteme uložené banky z databáze (bez volání partnera).
+    void (async () => {
+      try {
+        const { data } = await supabase
+          .from('bank_links')
+          .select('external_connection_id,institution_name,status,status_reason,consent_expires_at')
+          .order('created_at', { ascending: true });
+        setConnections(
+          (data ?? []).map((r) => ({
+            id: Number(r.external_connection_id),
+            institution: r.institution_name,
+            status: r.status,
+            status_reason: r.status_reason,
+            expires_at: r.consent_expires_at,
+          })),
+        );
+      } catch (e) {
+        console.warn('[bank-connect] load links', e);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [params.status, sync]);
 
   // Když se uživatel vrátí do appky bez deep linku (např. zavře prohlížeč), zkontrolujeme výsledek.
